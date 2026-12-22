@@ -1,0 +1,15 @@
+[Unit]
+Description=MacPro6,1 telemetry sender for ESP32-S3 USB display
+After=multi-user.target
+
+[Service]
+Type=simple
+User=ken
+SupplementaryGroups=dialout
+ExecStart=/usr/bin/python3 /home/ken/git/esp_monitor/host/macpro_monitor.py
+Restart=always
+RestartSec=5
+Environment=PYTHONUNBUFFERED=1
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,21 @@
+# PlatformIO / ESP-IDF build artifacts
+firmware/.pio/
+firmware/build/
+firmware/managed_components/
+firmware/sdkconfig
+firmware/sdkconfig.*
+!firmware/sdkconfig.defaults
+
+# Python caches / venv
+__pycache__/
+*.py[cod]
+.venv/
+
+# FreeCAD backups (keep *.FCStd, *.step, *.stl, *.3mf, generate_case.py tracked)
+*.FCBak
+*.FCStd1
+
+# OS / editor files
+.DS_Store
+*.swp
+.vscode/
