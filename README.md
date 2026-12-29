@@ -4,9 +4,9 @@ MacPro6,1（Linux）の CPU 使用率・温度・クロック・ファン回転�
 
 ## 構成
 
-- `firmware/`: ESP32-S3 用 **ESP-IDF**（PlatformIO `framework = espidf`、純 C ドライバ + `cJSON` + `nvs_flash`）ファームウェア
+- `firmware/`: ESP32-S3 用 **ESP-IDF 5.3**（ネイティブ構成、純 C ドライバ + `cJSON` + `nvs_flash`）ファームウェア
   - `firmware/sdkconfig.defaults`: Flash / PSRAM / USB Serial/JTAG などの ESP-IDF デフォルト設定
-  - `firmware/src/config.h`: ピン配置、LCD オフセット・反転・色順・ST7789 フォールバックマクロ、ボタン判定時間
+  - `firmware/main/config.h`: ピン配置、LCD オフセット・反転・色順・ST7789 フォールバックマクロ、ボタン判定時間
 - `host/macpro_monitor.py`: ホスト側メトリクス収集・シリアル送信スクリプト（Python 3）
 - `host/test_macpro_monitor.py`: ホスト側スクリプトのユニットテスト
 - `host/esp-macpro-monitor.service`: systemd サービス定義（起動時自動実行）
@@ -26,19 +26,23 @@ MacPro6,1（Linux）の CPU 使用率・温度・クロック・ファン回転�
 | LCD BL | 14 | バックライト PWM（LEDC, アクティブ High） |
 | BOOT ボタン | 0 | アクティブ Low（`INPUT_PULLUP`） |
 
-LCD コントローラは **GC9107**（128×128 表示領域 / 内部 GRAM 128×160、初期オフセット `LCD_OFFSET_Y = 32`）を標準としています。`firmware/src/lcd.c` には `rot 0..3` の 90° 回転に応じた `MADCTL` / オフセット計算を実装済みです。ST7789 フォールバックも `firmware/src/config.h` に用意しています。
+LCD コントローラは **GC9107**（128×128 表示領域 / 内部 GRAM 128×160、初期オフセット `LCD_OFFSET_Y = 32`）を標準としています。`firmware/main/lcd.c` には `rot 0..3` の 90° 回転に応じた `MADCTL` / オフセット計算を実装済みです。ST7789 フォールバックも `firmware/main/config.h` に用意しています。
 
 ## ファームウェアのビルド & 書き込み
 
-PlatformIO Core（`framework = espidf`, `espressif32 @ 6.11.0`）を使用します。`firmware/` には `CMakeLists.txt` / `src/CMakeLists.txt` / `sdkconfig.defaults` も含まれており、ESP-IDF ネイティブ構成です。
+ネイティブ **ESP-IDF 5.3**（`v5.3.5`）を使用します。`get_idf`（`. $HOME/esp/esp-idf/export.sh`）で環境を読み込んでからビルド・書き込みを行います。
 
 ```bash
+# ESP-IDF 環境の読み込み
+get_idf
+
 # ビルド
-pio run -d firmware
+cd firmware
+idf.py build
 
 # 書き込み（systemd サービス稼働中の場合はポート解放のため先に停止）
 sudo systemctl stop esp-macpro-monitor.service
-pio run -d firmware -t upload --upload-port /dev/ttyACM0
+idf.py -p /dev/ttyACM0 flash
 sudo systemctl start esp-macpro-monitor.service
 ```
 
@@ -141,7 +145,7 @@ FreeCAD Python スクリプト（`case/generate_case.py`）で生成した、サ
 
 ### LCD の色味・反転・表示ズレ・画面が真っ黒な場合
 
-`firmware/src/config.h` のマクロを調整し、`pio run -d firmware -t upload` で再ビルド・再書き込みしてください。
+`firmware/main/config.h` のマクロを調整し、`idf.py -p /dev/ttyACM0 flash` で再ビルド・再書き込みしてください。
 
 - `LCD_INVERT`: 色が反転している場合に `0` / `1` を切り替え
 - `LCD_RGB_ORDER`: 赤と青が逆転している場合に `0` / `1` を切り替え
